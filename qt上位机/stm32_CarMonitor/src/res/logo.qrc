@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/res">
+        <file>style.qss</file>
+        <file>style_day.qss</file>
+        <file>yu.png</file>
+        <file>config.ini</file>
+        <file>vehicle.dbc</file>
+    </qresource>
+</RCC>

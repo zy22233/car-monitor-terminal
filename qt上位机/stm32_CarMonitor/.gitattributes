@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.pro text
+*.pri text
+*.rc text
+*.qrc text
+*.md text
+*.png binary
+*.ico binary

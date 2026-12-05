@@ -1,0 +1,82 @@
+VERSION "CarMonitor J1939 DBC v1.6"
+
+NS_ :
+
+BS_:
+
+BU_: TERM DIAG
+
+CM_ "Car monitoring terminal, J1939 contract v1.6, SA=0x80, 250 kbit/s.";
+CM_ "0xFF / 0xFFFF = not available; 0xFE / 0xFFFE = error.";
+CM_ "65265 B4/B5/B8, 65269 B2..B4 and 65280 B7 contain project diagnostic bytes.";
+CM_ "See docs/J1939-PGN contract.md for the full byte layout and update rules.";
+
+BO_ 419360384 ET1: 8 TERM
+ SG_ CoolantTemp : 0|8@1+ (1,-40) [-40|210] "degC" Vector__XXX
+
+BO_ 218034560 VS: 8 TERM
+ SG_ WheelSpeed : 0|16@1+ (0.00390625,0) [0|250.996] "km/h" Vector__XXX
+ SG_ CruiseSwitch : 16|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ BrakeSwitch : 18|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ ClutchSwitch : 20|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ SensorStage : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ SensorHeartbeatLo : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ PTOState : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ AccelPedal : 48|8@1+ (1,0) [0|250] "%" Vector__XXX
+ SG_ MonitorDiag : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 419362176 AMB: 8 TERM
+ SG_ AmbientTemp : 0|8@1+ (1,-40) [-40|210] "degC" Vector__XXX
+ SG_ FaultCode : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ FaultTaskChar0 : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ FaultTaskChar1 : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ IntakeHumidity : 32|8@1+ (0.4,0) [0|100] "%" Vector__XXX
+
+BO_ 419364992 ATT: 8 TERM
+ SG_ Roll : 0|16@1- (0.1,0) [-3276.8|3276.7] "deg" Vector__XXX
+ SG_ Pitch : 16|16@1- (0.1,0) [-3276.8|3276.7] "deg" Vector__XXX
+ SG_ YawRate : 32|16@1- (0.1,0) [-3276.8|3276.7] "deg/s" Vector__XXX
+ SG_ AlarmLevel : 48|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ ResetCause : 50|2@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ FaultTaskIndex : 52|4@1+ (1,0) [0|15] "" Vector__XXX
+ SG_ ImuOnline : 56|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DhtOnline : 57|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ CanOnline : 58|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ DataValid : 61|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ MqttOnline : 62|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ EspAtOk : 63|1@1+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 418021625 REQ: 8 DIAG
+ SG_ RequestedPGN : 0|24@1+ (1,0) [0|16777215] "" TERM
+
+CM_ BO_ 419360384 "PGN 65262 Engine Temperature 1, 1000 ms.";
+CM_ BO_ 218034560 "PGN 65265 Vehicle Speed, 100 ms. SA=0x80.";
+CM_ BO_ 419362176 "PGN 65269 Ambient Conditions, 1000 ms.";
+CM_ BO_ 419364992 "PGN 65280 Proprietary B: attitude + alarm + status, 200 ms.";
+CM_ BO_ 418021625 "PGN 59904 Request, sent by diagnostic tool SA=0xF9.";
+
+CM_ SG_ 218034560 SensorStage "Sysmon sensor task stage, debug probe.";
+CM_ SG_ 218034560 SensorHeartbeatLo "Sensor task heartbeat low byte, debug probe.";
+CM_ SG_ 218034560 MonitorDiag "bit7 monitor entered, bits6..0 watchdog feed count.";
+CM_ SG_ 419362176 FaultCode "Applog error code high byte; 0xFF none.";
+CM_ SG_ 419362176 FaultTaskChar0 "Faulting task name char 0 (ASCII).";
+CM_ SG_ 419362176 FaultTaskChar1 "Faulting task name char 1 (ASCII).";
+CM_ SG_ 419364992 AlarmLevel "0 normal, 1 notice, 2 warning, 3 severe.";
+CM_ SG_ 419364992 ResetCause "0 power-on, 1 software, 2 watchdog, 3 stack overflow.";
+CM_ SG_ 419364992 FaultTaskIndex "0 sensor, 1 j1939, 2 can, 3 oled_ui, 4 cloud, 15 none.";
+CM_ SG_ 419364992 Roll "0xFFFF = not available.";
+CM_ SG_ 419364992 Pitch "0xFFFF = not available.";
+CM_ SG_ 419364992 YawRate "0xFFFF = not available.";
+
+VAL_ 419360384 CoolantTemp 255 "NotAvailable" ;
+VAL_ 218034560 WheelSpeed 65535 "NotAvailable" ;
+VAL_ 218034560 AccelPedal 255 "NotAvailable" ;
+VAL_ 218034560 PTOState 255 "NotAvailable" ;
+VAL_ 419362176 AmbientTemp 255 "NotAvailable" ;
+VAL_ 419362176 IntakeHumidity 255 "NotAvailable" ;
+VAL_ 419364992 AlarmLevel 0 "Normal" 1 "Notice" 2 "Warning" 3 "Severe" ;
+VAL_ 419364992 ResetCause 0 "PowerOn" 1 "Software" 2 "Watchdog" 3 "StackOverflow" ;
+VAL_ 419364992 FaultTaskIndex 0 "sensor" 1 "j1939" 2 "can" 3 "oled_ui" 4 "cloud" 15 "none" ;
+VAL_ 218034560 CruiseSwitch 0 "Off" 1 "On" 2 "Resume" 3 "NotAvailable" ;
+VAL_ 218034560 BrakeSwitch 0 "Released" 1 "Pressed" 2 "Error" 3 "NotAvailable" ;
+VAL_ 218034560 ClutchSwitch 0 "Released" 1 "Pressed" 2 "Error" 3 "NotAvailable" ;

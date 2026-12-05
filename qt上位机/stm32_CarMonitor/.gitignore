@@ -1,0 +1,36 @@
+# ---- Qt / qmake 生成物 ----
+build/
+bin/*.db
+*.o
+*.obj
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+*.moc
+.qmake.stash
+Makefile
+Makefile.Debug
+Makefile.Release
+debug/
+release/
+
+# ---- 可执行与运行期产物 ----
+bin/stm32carmonitor.exe
+bin/test_protocol.exe
+bin/*.dll
+bin/config.ini
+*.log
+
+# ---- IDE / 系统 ----
+.vscode/
+.idea/
+*.user
+*.user.*
+.DS_Store
+Thumbs.db
+
+# ---- 临时 ----
+*.autosave
+*.bak
+~$*
