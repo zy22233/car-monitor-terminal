@@ -32,6 +32,10 @@ typedef void (*usart1_cmd_hook_t)(const char *line, uint8_t len);
 
 void    usart1_set_cmd_hook(usart1_cmd_hook_t hook);
 
+/* 追加第二个命令处理函数（第一个给 $BB，第二个给 $RS）。
+   两个处理函数都会收到每条 '$' 命令，各自判断前缀。               */
+void    usart1_add_cmd_hook(usart1_cmd_hook_t hook);
+
 /* 原始字节输出，在 TXE 上阻塞并带有上限保护；由内部锁串行化，
    保证镜像行和应答行不会交错                                       */
 void    usart1_write(const char *s, uint16_t len);

@@ -353,10 +353,12 @@ SpeedGauge::SpeedGauge(QWidget *parent)
     setRange(0.0, 120.0, 20.0, 100.0, QStringLiteral("车速"), QStringLiteral("km/h"), 0);
 }
 
-// 函数作用：踏板表构造，0~100% 量程，90% 起红区（对应 J1939 EEC2）
+// 函数作用：光照表构造，0~100% 量程。
+// redFrom 传 101（> 量程上限）＝不画红区：光照强度不是告警量，
+// 黄板 PF7 光敏经固件反向映射后 100% 表示强光、0% 表示全遮。
 PedalGauge::PedalGauge(QWidget *parent)
     : GaugeBase(parent)
 {
-    setRange(0.0, 100.0, 10.0, 90.0, QStringLiteral("踏板"),
+    setRange(0.0, 100.0, 10.0, 101.0, QStringLiteral("光照"),
              QStringLiteral("%"), 0);
 }

@@ -16,7 +16,9 @@
 #define SYSMON_TASK_SENSOR  0u
 #define SYSMON_TASK_J1939   1u
 #define SYSMON_TASK_CAN     2u
-#define SYSMON_TASK_OLED    3u
+#define SYSMON_TASK_OLED    3u   /* 显示任务已删除（显示在副板 LCD）。槽位保留：
+                                    J1939 65280 B6[7:4] 的故障任务索引 3 仍是它，
+                                    监控循环已跳过该槽，不会误判饿死。 */
 #define SYSMON_TASK_CLOUD   4u
 #define SYSMON_TASK_NUM     5u
 

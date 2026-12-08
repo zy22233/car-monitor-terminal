@@ -3,17 +3,17 @@
 #include "delay.h"
 #include <math.h>
 
-#define REG_SMPLRT_DIV    0x19
-#define REG_CONFIG        0x1A
-#define REG_GYRO_CONFIG   0x1B
-#define REG_ACCEL_CONFIG  0x1C
-#define REG_ACCEL_XOUT_H  0x3B
-#define REG_PWR_MGMT_1    0x6B
-#define REG_WHO_AM_I      0x75
+#define REG_SMPLRT_DIV    0x19  //采样率分频
+#define REG_CONFIG        0x1A  //通用配置寄存器
+#define REG_GYRO_CONFIG   0x1B  //陀螺仪配置寄存器
+#define REG_ACCEL_CONFIG  0x1C  //加速度计配置寄存器
+#define REG_ACCEL_XOUT_H  0x3B  //数据区起点
+#define REG_PWR_MGMT_1    0x6B  //电源管理
+#define REG_WHO_AM_I      0x75  //设备地址
 
-static float s_roll  = 0.0f;
-static float s_pitch = 0.0f;
-static int16_t s_yaw_d10 = 0;
+static float s_roll  = 0.0f; //横滚角
+static float s_pitch = 0.0f; //俯仰角
+static int16_t s_yaw_d10 = 0; //航向角
 
 uint8_t mpu6050_init(void)
 {

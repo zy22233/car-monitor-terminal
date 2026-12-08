@@ -447,16 +447,6 @@
               <FilePath>.\DSP\led.c</FilePath>
             </File>
             <File>
-              <FileName>key.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\DSP\key.c</FilePath>
-            </File>
-            <File>
-              <FileName>key_scan.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\DSP\key_scan.c</FilePath>
-            </File>
-            <File>
               <FileName>beep.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\DSP\beep.c</FilePath>
@@ -485,6 +475,11 @@
               <FileName>adc_pot.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\BSP\adc_pot.c</FilePath>
+            </File>
+            <File>
+              <FileName>board_port.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\BSP\board_port.c</FilePath>
             </File>
             <File>
               <FileName>dht11.c</FileName>
@@ -521,25 +516,10 @@
               <FileType>1</FileType>
               <FilePath>.\BSP\w25q128.c</FilePath>
             </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>OLED</GroupName>
-          <Files>
             <File>
-              <FileName>oled.c</FileName>
+              <FileName>rs485.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\OLED\oled.c</FilePath>
-            </File>
-            <File>
-              <FileName>oled_font.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\OLED\oled_font.c</FilePath>
-            </File>
-            <File>
-              <FileName>oled_ui.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\OLED\oled_ui.c</FilePath>
+              <FilePath>.\BSP\rs485.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -585,6 +565,21 @@
               <FileName>app_blackbox.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\app_blackbox.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_modbus.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\app_modbus.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_rs485.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\app_rs485.c</FilePath>
+            </File>
+            <File>
+              <FileName>rs485_test.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\rs485_test.c</FilePath>
             </File>
           </Files>
         </Group>

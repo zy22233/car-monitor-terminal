@@ -103,12 +103,15 @@ void SimCanBus::packVs()
     const quint16 raw = quint16(kmh * 256.0);
     b[0] = uint8_t(raw & 0xFFu);
     b[1] = uint8_t(raw >> 8);
-    b[2] = 0x3Cu;
-    b[3] = 0xFFu;
-    b[4] = 0xFFu;
-    b[5] = 0xFFu;
-    b[6] = 0xFFu;    // 踏板：外接电位器未接入，与下位机保持一致（不可用）
-    b[7] = 0xFFu;
+    b[2] = 0x3Cu;    // 巡航关闭，制动/离合不可用（同固件）
+    b[3] = 0xFFu;    // 固件 B4 是 sensor 阶段码，模拟器不提供
+    b[4] = 0xFFu;    // 固件 B5 是心跳低字节，模拟器不提供
+    b[5] = 0xFFu;    // PTO 不可用
+    // B7 = 第二路模拟量：固件在黄板上填 PF7 光敏（BOARD_PEDAL_SRC=1），
+    // 反向映射后 0 = 全遮、100 = 强光。模拟器跟着给一条连续变化的光照曲线。
+    int light = int(50.0 + 45.0 * std::sin(m_phase * 0.4));
+    b[6] = uint8_t(qBound(0, light, 100));
+    b[7] = 0xFFu;    // 固件 B8 是 monitor 诊断字节，模拟器不提供
 
     emitFrame(65265, 3, b, 8);
 }
@@ -163,6 +166,8 @@ void SimCanBus::packProp()
     if (m_fault != SensorLost) status |= 0x02u;
     status |= 0x01u;                     // 模拟 IMU 在线
     status |= 0x04u;                     // 模拟 CAN 在线
+    status |= 0x40u;                     // 模拟 MQTT 已连接
+    status |= 0x80u;                     // 模拟 ESP 已应答 AT
     b[7] = status;
 
     emitFrame(65280, 6, b, 8);

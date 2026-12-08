@@ -6,7 +6,7 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
-/* ---------------- ÐÄÌøµÇ¼Ç ---------------- */
+/* ---------------- ï¿½ï¿½ï¿½ï¿½ï¿½Ç¼ï¿½ ---------------- */
 
 static volatile uint32_t s_beats[SYSMON_TASK_NUM];
 
@@ -14,28 +14,28 @@ void sysmon_heartbeat(uint8_t id)
 {
     if (id < SYSMON_TASK_NUM)
     {
-        s_beats[id]++;           /* 32 Î»¶ÔÆë¶ÁÐ´£¬µ¥Ð´Õß£¬ÎÞÐèÁÙ½çÇø */
+        s_beats[id]++;           /* 32 Î»ï¿½ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ß£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ù½ï¿½ï¿½ï¿½ */
     }
 }
 
-/* ---------------- ¸´Î»Ô­Òò£¨±¸·Ý¼Ä´æÆ÷ + RCC ±êÖ¾£© ----------------
+/* ---------------- ï¿½ï¿½Î»Ô­ï¿½ò£¨±ï¿½ï¿½Ý¼Ä´ï¿½ï¿½ï¿½ + RCC ï¿½ï¿½Ö¾ï¿½ï¿½ ----------------
  *
- * RAM ÀïµÄÈÕÖ¾ÔÚ¸´Î»ºó¾ÍÃ»ÁË£¬Òª²é"ÄÄ¸öÈÎÎñ³öµÄÎÊÌâ"£¬
- * ±ØÐë°ÑÏßË÷Ð´½ø±¸·Ý¼Ä´æÆ÷£ºBKP0R = Ä§Êý£¬BKP1R = ÈÎÎñÃû×Ö·û´®Ö¸Õë¡£
- * ²»ÄÜ´æ flash ÀïµÄ³£Á¿×Ö·û´®Ö¸Õë£¬¸´Î»ºó¿ÉÄÜÊ§Ð§£¬OLED Ö±½ÓÂÒÂë¡£
+ * RAM ï¿½ï¿½ï¿½ï¿½ï¿½Ö¾ï¿½Ú¸ï¿½Î»ï¿½ï¿½ï¿½Ã»ï¿½Ë£ï¿½Òªï¿½ï¿½"ï¿½Ä¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½"ï¿½ï¿½
+ * ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½ï¿½Ý¼Ä´ï¿½ï¿½ï¿½ï¿½ï¿½BKP0R = Ä§ï¿½ï¿½ï¿½ï¿½BKP1R = ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½Ö¸ï¿½ë¡£
+ * ï¿½ï¿½ï¿½Ü´ï¿½ flash ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½Ö¸ï¿½ë£¬ï¿½ï¿½Î»ï¿½ï¿½ï¿½ï¿½ï¿½Ê§Ð§ï¿½ï¿½OLED Ö±ï¿½ï¿½ï¿½ï¿½ï¿½ë¡£
  */
 
-#define SYSMON_BKP_MAGIC   0x53594Fu     /* "SYO" µÄµÍ 24 Î» */
+#define SYSMON_BKP_MAGIC   0x53594Fu     /* "SYO" ï¿½Äµï¿½ 24 Î» */
 
 static sysmon_reset_t s_reset_cause = SYSMON_RST_POWER;
 static const char    *s_reset_task  = 0;
 static char           s_reset_name[5];
-static uint8_t        s_fault_task  = 0xFFu;   /* 0xFF = Î´Öª/ÎÞ */
-static uint8_t        s_fault_code  = 0xFFu;   /* applog ´íÎóÂë >> 8    */
-static uint8_t        s_diag_byte   = 0u;      /* ¼à¿Ø´æ»îÌ½Õë */   /* ±¸·Ý¼Ä´æÆ÷´ò°üµÄÕï¶Ï×Ö½Ú */
+static uint8_t        s_fault_task  = 0xFFu;   /* 0xFF = Î´Öª/ï¿½ï¿½ */
+static uint8_t        s_fault_code  = 0xFFu;   /* applog ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ >> 8    */
+static uint8_t        s_diag_byte   = 0u;      /* ï¿½ï¿½Ø´ï¿½ï¿½Ì½ï¿½ï¿½ */   /* ï¿½ï¿½ï¿½Ý¼Ä´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö½ï¿½ */
 
-/* °ÑÈÎÎñÃûÇ° 4 ¸ö×Ö·û´ò°ü³É 32 Î»£ºname[0] ·ÅÔÚ×î¸ß×Ö½Ú£¬²»×ã²¹¿Õ¸ñ¡£
- * ²»ÄÜ´æÖ¸Õë£ºFreeRTOS µÄÈÎÎñÃûÔÚ TCB Àï£¬Î»ÓÚ RAM£¬¸´Î»ºóÊ§Ð§¡£ */
+/* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç° 4 ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 32 Î»ï¿½ï¿½name[0] ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö½Ú£ï¿½ï¿½ï¿½ï¿½ã²¹ï¿½Õ¸ï¿½
+ * ï¿½ï¿½ï¿½Ü´ï¿½Ö¸ï¿½ë£ºFreeRTOS ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ TCB ï¿½ï£¬Î»ï¿½ï¿½ RAMï¿½ï¿½ï¿½ï¿½Î»ï¿½ï¿½Ê§Ð§ï¿½ï¿½ */
 static uint32_t bkp_pack_name(const char *name)
 {
     uint32_t v = 0;
@@ -54,7 +54,7 @@ static uint32_t bkp_pack_name(const char *name)
 static void bkp_write(uint32_t magic, uint32_t value)
 {
     RCC->APB1ENR |= RCC_APB1ENR_PWREN;
-    PWR->CR |= PWR_CR_DBP;           /* ´ò¿ª±¸·ÝÓòÐ´È¨ÏÞ */
+    PWR->CR |= PWR_CR_DBP;           /* ï¿½ò¿ª±ï¿½ï¿½ï¿½ï¿½ï¿½Ð´È¨ï¿½ï¿½ */
     RTC->BKP0R = magic;
     RTC->BKP1R = value;
 }
@@ -68,20 +68,20 @@ static void bkp_clear(void)
     RTC->BKP2R = 0;
 }
 
-/* °Ñ¹ÊÕÏÉí·Ý¿çÔ½¸´Î»±£ÁôÏÂÀ´¡£RAM ÀïµÄÈÕÖ¾»áËæÖØÆôÏûÊ§£¬ËùÒÔÒª°Ñ
-   ¶öËÀ / Õ»Òç³öµÄÈÎÎñË÷ÒýÈë×¤µ½ BKP2R£º¸ß 24 Î»ÊÇÄ§Êý "STV"£¬
-   µÍ×Ö½ÚÊÇÈÎÎñË÷Òý¡£
-   BKP3R/BKP4R ÊÇ¼à¿Ø´æ»îÌ½Õë£ºÉÏÒ»´ÎÔËÐÐÆÚ¼äÎ¹ÁË¶àÉÙ´Î¹·£¨BKP3R£©£¬
-   ÒÔ¼° monitor_task ÊÇ·ñÕæµÄ½øÈë¹ý£¨BKP4R£©¡£Æô¶¯Ê±°ÑÁ½Õß¶Á³ö£¬
-   ´ò°ü½ø s_diag_byte£¬²¢·ÅÔÚ VS Ö¡µÄ B7 ·¢³öÈ¥£¬ÕâÑùÖ»ÓÃ´®¿ÚÌ½Õë
-   ¾ÍÄÜ¿´µ½ËüÃÇ¡£                                                      */
+/* ï¿½Ñ¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý¿ï¿½Ô½ï¿½ï¿½Î»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½RAM ï¿½ï¿½ï¿½ï¿½ï¿½Ö¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½
+   ï¿½ï¿½ï¿½ï¿½ / Õ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×¤ï¿½ï¿½ BKP2Rï¿½ï¿½ï¿½ï¿½ 24 Î»ï¿½ï¿½Ä§ï¿½ï¿½ "STV"ï¿½ï¿½
+   ï¿½ï¿½ï¿½Ö½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+   BKP3R/BKP4R ï¿½Ç¼ï¿½Ø´ï¿½ï¿½Ì½ï¿½ë£ºï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú¼ï¿½Î¹ï¿½Ë¶ï¿½ï¿½Ù´Î¹ï¿½ï¿½ï¿½BKP3Rï¿½ï¿½ï¿½ï¿½
+   ï¿½Ô¼ï¿½ monitor_task ï¿½Ç·ï¿½ï¿½ï¿½Ä½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½BKP4Rï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ß¶ï¿½ï¿½ï¿½ï¿½ï¿½
+   ï¿½ï¿½ï¿½ï¿½ï¿½ s_diag_byteï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ VS Ö¡ï¿½ï¿½ B7 ï¿½ï¿½ï¿½ï¿½È¥ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö»ï¿½Ã´ï¿½ï¿½ï¿½Ì½ï¿½ï¿½
+   ï¿½ï¿½ï¿½Ü¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç¡ï¿½                                                      */
 #define SYSMON_BKP2_MAGIC   0x53545600u
 
 static void bkp_raw_write(uint8_t reg_idx, uint32_t value)
 {
     RCC->APB1ENR |= RCC_APB1ENR_PWREN;
     PWR->CR |= PWR_CR_DBP;
-    (&RTC->BKP0R)[reg_idx] = value;   /* BKP0R..BKP19R µØÖ·Á¬Ðø */
+    (&RTC->BKP0R)[reg_idx] = value;   /* BKP0R..BKP19R ï¿½ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ */
 }
 
 static void bkp2_write_task(uint32_t idx)
@@ -109,12 +109,12 @@ static void sysmon_read_reset_cause(void)
     const uint32_t b0 = RTC->BKP0R;
     const uint32_t b1 = RTC->BKP1R;
     const uint32_t b2 = RTC->BKP2R;
-    const uint32_t b3 = RTC->BKP3R;   /* ÉÏÒ»´ÎÔËÐÐÆÚ¼äµÄÎ¹¹·´ÎÊý */
-    const uint32_t b4 = RTC->BKP4R;   /* ¼à¿ØÈÎÎñ½øÈë±ê¼Ç         */
-    const uint32_t b5 = RTC->BKP5R;   /* applog ´íÎóÂë >> 8       */
+    const uint32_t b3 = RTC->BKP3R;   /* ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú¼ï¿½ï¿½Î¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+    const uint32_t b4 = RTC->BKP4R;   /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½         */
+    const uint32_t b5 = RTC->BKP5R;   /* applog ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ >> 8       */
 
-    /* ÉÏÒ»´ÎÔËÐÐÀï¶öËÀ / Õ»Òç³öµÄÈÎÎñ£¨Ã»¼ÇÂ¼ÔòÎª 0xFF£© */
-    /* ÏÈ¶Á¸´Î»±êÖ¾²¢Çåµô£¬ÕâÑùÏÂ´Î¸´Î»Ê±ÊÇ¸É¾»µÄ */
+    /* ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ / Õ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½Â¼ï¿½ï¿½Îª 0xFFï¿½ï¿½ */
+    /* ï¿½È¶ï¿½ï¿½ï¿½Î»ï¿½ï¿½Ö¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â´Î¸ï¿½Î»Ê±ï¿½Ç¸É¾ï¿½ï¿½ï¿½ */
     const uint8_t wdt  = (RCC_GetFlagStatus(RCC_FLAG_IWDGRST) != RESET);
     const uint8_t soft = (RCC_GetFlagStatus(RCC_FLAG_SFTRST) != RESET);
     RCC_ClearFlag();
@@ -129,19 +129,19 @@ static void sysmon_read_reset_cause(void)
         s_fault_task = 0xFFu;
     }
 
-    /* ¶ÁÍê¼´Çå£º·ñÔòÉÏÒ»´ÎÔËÐÐÁôÏÂµÄ "sensor" »áÒ»Ö±±»ÉÏ±¨£¬
-       ÑÚ¸ÇµôÏÂÒ»´Î¸´Î»ÕæÕýµÄÔªÐ×¡£                                     */
+    /* ï¿½ï¿½ï¿½ê¼´ï¿½å£ºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Âµï¿½ "sensor" ï¿½ï¿½Ò»Ö±ï¿½ï¿½ï¿½Ï±ï¿½ï¿½ï¿½
+       ï¿½Ú¸Çµï¿½ï¿½ï¿½Ò»ï¿½Î¸ï¿½Î»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ôªï¿½×¡ï¿½                                     */
     bkp_raw_write(2u, 0u);
 
-    /* ´ò°ü¼à¿Ø´æ»îÌ½Õë£ºbit7 = ÊÇ·ñ½øÈë¹ý£¬bit6..0 = Î¹¹·´ÎÊý */
+    /* ï¿½ï¿½ï¿½ï¿½ï¿½Ø´ï¿½ï¿½Ì½ï¿½ë£ºbit7 = ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½bit6..0 = Î¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
     s_diag_byte = (uint8_t)((b3 & 0x7Fu) | ((b4 == 0x5Au) ? 0x80u : 0u));
 
-    /* ¹ÊÕÏÂëÇÅ½Ó£º0xFF = ÎÞ¹ÊÕÏ£¬·ñÔòÊÇ applog ´íÎóÂë >> 8
-       £¨5 = Õ»Òç³ö£¬6 = malloc Ê§°Ü£¬4 = ÈÎÎñ¶öËÀ£©                    */
-    s_fault_code = ((b5 >= 1u) && (b5 <= 6u)) ? (uint8_t)b5 : 0xFFu;    /* ¶ÁÍê¼´Çå£¬±ÜÃâ¾É¼ÇÂ¼Ã°³ä±¾´Î¸´Î» */
+    /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å½Ó£ï¿½0xFF = ï¿½Þ¹ï¿½ï¿½Ï£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ applog ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ >> 8
+       ï¿½ï¿½5 = Õ»ï¿½ï¿½ï¿½ï¿½ï¿½6 = malloc Ê§ï¿½Ü£ï¿½4 = ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½                    */
+    s_fault_code = ((b5 >= 1u) && (b5 <= 6u)) ? (uint8_t)b5 : 0xFFu;    /* ï¿½ï¿½ï¿½ê¼´ï¿½å£¬ï¿½ï¿½ï¿½ï¿½É¼ï¿½Â¼Ã°ï¿½ä±¾ï¿½Î¸ï¿½Î» */
     if ((b0 == SYSMON_BKP_MAGIC) && b1 != 0u)
     {
-        /* 4 ¸ö×Ö½Ú½â³ÉÈÎÎñÃû£»ÈÎºÎÒ»¸ö²»ÊÇ¿É´òÓ¡×Ö·û¾Í·ÅÆú */
+        /* 4 ï¿½ï¿½ï¿½Ö½Ú½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îºï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Ç¿É´ï¿½Ó¡ï¿½Ö·ï¿½ï¿½Í·ï¿½ï¿½ï¿½ */
         uint8_t ok = 1;
         uint8_t i;
         for (i = 0; i < 4u; i++)
@@ -154,7 +154,7 @@ static void sysmon_read_reset_cause(void)
 
         if (ok)
         {
-            /* È¥µôÎ²²¿µÄ¿Õ¸ñ */
+            /* È¥ï¿½ï¿½Î²ï¿½ï¿½ï¿½Ä¿Õ¸ï¿½ */
             for (i = 4u; i > 0u; i--)
             {
                 if (s_reset_name[i - 1u] != ' ') break;
@@ -189,7 +189,7 @@ const char *sysmon_reset_task(void)
     return s_reset_task;
 }
 
-/* ---------------- ¹ÊÕÏ¹³×Ó ---------------- */
+/* ---------------- ï¿½ï¿½ï¿½Ï¹ï¿½ï¿½ï¿½ ---------------- */
 
 void sysmon_fault(uint16_t code, const char *task_name)
 {
@@ -198,7 +198,7 @@ void sysmon_fault(uint16_t code, const char *task_name)
     bkp2_write_task(task_index_of(task_name));
     bkp_raw_write(5u, (uint32_t)((code >> 8) & 0xFFu));
 
-    /* PF9 ¿ìÉÁÌáÊ¾£¬È»ºóÔ­µØËÀµÈ²»Î¹¹· -> 2 s ºó IWDG ¸´Î» */
+    /* PF9 ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½È»ï¿½ï¿½Ô­ï¿½ï¿½ï¿½ï¿½ï¿½È²ï¿½Î¹ï¿½ï¿½ -> 2 s ï¿½ï¿½ IWDG ï¿½ï¿½Î» */
     RCC->AHB1ENR |= RCC_AHB1Periph_GPIOF;
     for (;;)
     {
@@ -208,8 +208,8 @@ void sysmon_fault(uint16_t code, const char *task_name)
     }
 }
 
-/* FreeRTOS ¹³×Ó£ºFreeRTOSConfig Àï configCHECK_FOR_STACK_OVERFLOW = 2¡¢
-   configUSE_MALLOC_FAILED_HOOK = 1 Ê±ÓÉÄÚºËµ÷ÓÃ */
+/* FreeRTOS ï¿½ï¿½ï¿½Ó£ï¿½FreeRTOSConfig ï¿½ï¿½ configCHECK_FOR_STACK_OVERFLOW = 2ï¿½ï¿½
+   configUSE_MALLOC_FAILED_HOOK = 1 Ê±ï¿½ï¿½ï¿½ÚºËµï¿½ï¿½ï¿½ */
 void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
 {
     (void)xTask;
@@ -221,7 +221,7 @@ void vApplicationMallocFailedHook(void)
     sysmon_fault(APPLOG_E_MALLOC, "heap");
 }
 
-/* ---------------- ÈÎÎñ¼à¿Ø ---------------- */
+/* ---------------- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ---------------- */
 
 static const char *const s_task_names[SYSMON_TASK_NUM] =
 {
@@ -236,13 +236,13 @@ static void monitor_task(void *param)
 
     (void)param;
 
-    bkp_raw_write(4u, 0x5Au);            /* Ì½Õë£ºÈÎÎñº¯ÊýÒÑ½øÈë */
+    bkp_raw_write(4u, 0x5Au);            /* Ì½ï¿½ë£ºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ½ï¿½ï¿½ï¿½ */
 
-    /* Æô¶¯¿íÏÞÆÚ¡£´ËÊ±Ã¿¸öÈÎÎñ¶¼»¹ÔÚ×Ô¼ºµÄ³õÊ¼»¯Á÷³ÌÀï£º´«¸ÐÆ÷ÈÎÎñ
-       ¿ÉÄÜÔÚ mpu6050_init() ÀïºÄµôºÃ¼¸°ÙºÁÃë²Å·¢³öµÚÒ»´ÎÐÄÌø£¬¶øÄÇÊ±
-       s_beats[] »¹ÊÇ 0¡ª¡ªÄÃËüºÍÈ« 0 µÄ last[] ±È½Ï£¬µÚÒ»ÂÖ¾Í»á°ÑËüÅÐ³É
-       ¶öËÀ£¬°Ñ°å×Ó¿¨½ø IWDG ¸´Î»Ñ­»·¡£ËùÒÔÏÈÓÃ 250 ms Ò»Æ¬¡¢¹² 1.5 s
-       Î¹¹·£¨³¬Ê±ÊÇ 2 s£©£¬È»ºóÔÙ²É¼¯»ùÏß¡£                              */
+    /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú¡ï¿½ï¿½ï¿½Ê±Ã¿ï¿½ï¿½ï¿½ï¿½ï¿½ñ¶¼»ï¿½ï¿½ï¿½ï¿½Ô¼ï¿½ï¿½Ä³ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï£ºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+       ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ mpu6050_init() ï¿½ï¿½Äµï¿½ï¿½Ã¼ï¿½ï¿½Ùºï¿½ï¿½ï¿½Å·ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±
+       s_beats[] ï¿½ï¿½ï¿½ï¿½ 0ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È« 0 ï¿½ï¿½ last[] ï¿½È½Ï£ï¿½ï¿½ï¿½Ò»ï¿½Ö¾Í»ï¿½ï¿½ï¿½ï¿½ï¿½Ð³ï¿½
+       ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ°ï¿½ï¿½Ó¿ï¿½ï¿½ï¿½ IWDG ï¿½ï¿½Î»Ñ­ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 250 ms Ò»Æ¬ï¿½ï¿½ï¿½ï¿½ 1.5 s
+       Î¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ 2 sï¿½ï¿½ï¿½ï¿½È»ï¿½ï¿½ï¿½Ù²É¼ï¿½ï¿½ï¿½ï¿½ß¡ï¿½                              */
     for (i = 0; i < 6u; i++)
     {
         iwdg_reload();
@@ -252,8 +252,8 @@ static void monitor_task(void *param)
 
     for (i = 0; i < SYSMON_TASK_NUM; i++)
     {
-        last[i] = s_beats[i];            /* ÎÈ¶¨Ö®ºó²É¼¯»ùÏß */
-    }      /* ²É¼¯»ùÏß£¬Ö®ºó¿ªÊ¼±È½Ï */
+        last[i] = s_beats[i];            /* ï¿½È¶ï¿½Ö®ï¿½ï¿½É¼ï¿½ï¿½ï¿½ï¿½ï¿½ */
+    }      /* ï¿½É¼ï¿½ï¿½ï¿½ï¿½ß£ï¿½Ö®ï¿½ï¿½Ê¼ï¿½È½ï¿½ */
 
     for (;;)
     {
@@ -261,7 +261,8 @@ static void monitor_task(void *param)
 
         for (i = 0; i < SYSMON_TASK_NUM; i++)
         {
-            if (s_beats[i] == last[i])   /* 500 ms ÄÚÒ»´Î¶¼Ã»¶¯ */
+            if (i == SYSMON_TASK_OLED) continue;   /* display task removed, slot kept for diag bits */
+            if (s_beats[i] == last[i])   /* 500 ms ï¿½ï¿½Ò»ï¿½Î¶ï¿½Ã»ï¿½ï¿½ */
             {
                 alive = 0;
             }
@@ -274,15 +275,16 @@ static void monitor_task(void *param)
         if (alive != 0u)
         {
             iwdg_reload();
-            bkp_raw_write(3u, RTC->BKP3R + 1u);   /* Ì½Õë£ºÎ¹¹·¼ÆÊý */
+            bkp_raw_write(3u, RTC->BKP3R + 1u);   /* Ì½ï¿½ë£ºÎ¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
             logged = 0;
         }
         else
         {
-            if (logged == 0u)            /* Ö»¼ÇÂ¼Ò»´Î£¬±ÜÃâË¢ÆÁ */
+            if (logged == 0u)            /* Ö»ï¿½ï¿½Â¼Ò»ï¿½Î£ï¿½ï¿½ï¿½ï¿½ï¿½Ë¢ï¿½ï¿½ */
             {
                 for (i = 0; i < SYSMON_TASK_NUM; i++)
                 {
+                    if (i == SYSMON_TASK_OLED) continue;   /* display task removed, slot kept for diag bits */
                     if (s_beats[i] == last[i])
                     {
                         applog(APPLOG_E_WDT_STARVE, s_task_names[i]);
@@ -292,7 +294,7 @@ static void monitor_task(void *param)
                 }
                 logged = 1;
             }
-            /* ¼ÌÐø²»Î¹¹·£¬2 s ºó¸´Î»£¬¸´Î»Ô­Òò = ¿´ÃÅ¹· */
+            /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î¹ï¿½ï¿½ï¿½ï¿½2 s ï¿½ï¿½Î»ï¿½ï¿½ï¿½ï¿½Î»Ô­ï¿½ï¿½ = ï¿½ï¿½ï¿½Å¹ï¿½ */
         }
 
         vTaskDelay(pdMS_TO_TICKS(500));
@@ -344,20 +346,20 @@ void sysmon_start(void)
 
     sysmon_read_reset_cause();
 
-    /* Çåµô±¾´ÎÔËÐÐµÄ´æ»îÌ½Õë¼Ä´æÆ÷£¨ÖµÒÑ¾­±»¶ÁÈ¡Ïû·Ñ£© */
+    /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÐµÄ´ï¿½ï¿½Ì½ï¿½ï¿½Ä´ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½Ñ¾ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½Ñ£ï¿½ */
     bkp_raw_write(3u, 0u);
     bkp_raw_write(4u, 0u);
 
-    iwdg_init(2000u);                    /* 2 s ³¬Ê± */
+    iwdg_init(2000u);                    /* 2 s ï¿½ï¿½Ê± */
 
     ret = xTaskCreate((TaskFunction_t)monitor_task,
                 (const char    *)"sysmon",
                 (uint16_t       )192,
                 (void          *)NULL,
-                (UBaseType_t    )1,     /* È«ÏµÍ³×îµÍÓÅÏÈ¼¶ */
+                (UBaseType_t    )1,     /* È«ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¼ï¿½ */
                 (TaskHandle_t  *)NULL);
     if (ret != pdPASS)
     {
-        bkp_raw_write(4u, 0xEEu);        /* Ì½Õë£ºÈÎÎñ´´½¨Ê§°Ü */
+        bkp_raw_write(4u, 0xEEu);        /* Ì½ï¿½ë£ºï¿½ï¿½ï¿½ñ´´½ï¿½Ê§ï¿½ï¿½ */
     }
 }

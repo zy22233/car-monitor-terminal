@@ -13,10 +13,13 @@ sensor 任务（每 20 ms）
    ▼
 app_alarm_update(&in)         ← 纯判断，不碰硬件
    │ 算出 level(0/1/2) + 文字 + 位图
-   ├──► OLED 告警页      显示 app_alarm_text()
+   ├──► RS485 / Modbus     告警级 + 位图写寄存器，副板 LCD 弹告警页
    ├──► LED 任务          按 app_alarm_active() 切换闪烁快慢
    └──► J1939 65280       B7 = app_alarm_level() 发给上位机
 ```
+
+> 2026-12-06：主板 OLED 与按键已删除（`app_alarm_text()` 暂留但无调用点），
+> 告警的**本地呈现**只剩 LED + 蜂鸣器，屏幕呈现由副板 LCD 负责。
 
 `app_alarm.c` 里没有 `GPIO_`、没有 `vTaskDelay`、没有 `#include "stm32f4xx.h"`，
 所以它可以直接拿到电脑上编译运行 —— 这就是 `tests/test_alarm.c` 能跑的原因。
@@ -131,10 +134,10 @@ was_active = alarm_active;
 
 ## 6. 现场怎么验证
 
-1. 上电，LED 慢闪（约 1 Hz），OLED 显示正常
-2. 把电位器 RP1 拧到 90 km/h 以上 → LED 变快闪，OLED 自动跳到告警页显示「超速」，蜂鸣器短鸣两声
+1. 上电，LED 慢闪（约 1 Hz），副板 LCD 显示正常
+2. 把电位器 RP1 拧到 90 km/h 以上 → LED 变快闪，副板 LCD 跳到告警页显示「超速」，蜂鸣器短鸣两声
 3. 拧到 110 以上 → 告警页右上角变成 `!!!`
-4. 拧回 85 以下 → LED 恢复慢闪，OLED 回主页面
+4. 拧回 85 以下 → LED 恢复慢闪，LCD 回主页面
 5. 把板子立起来超过 30° → 「侧倾超限」
 
 上位机同步：`65280` 的第 7 字节（B7）会从 `00` 变成 `01` / `02`。

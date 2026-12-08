@@ -64,7 +64,7 @@ void VehicleDataHub::onFrame(quint32 id, const QByteArray &data, bool tx)
 void VehicleDataHub::parsePgn(quint32 pgn, const QByteArray &d)
 {
     switch (pgn) {
-    case 65265: {   // 车速 + 踏板
+    case 65265: {   // 车速 + 光照（B7 原为远程加速踏板位置，黄板实填 PF7 光敏值）
         const quint16 raw = readU16(d, 0);
         m_snapshot.speedKmh = (raw == 0xFFFFu) ? qQNaN() : double(raw) / 256.0;
 

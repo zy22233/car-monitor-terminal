@@ -4,8 +4,6 @@
 #include "sys.h"
 #include "led.h"
 #include "delay.h"
-#include "oled_ui.h"
-#include "key_scan.h"
 #include "app_sensors.h"
 #include "app_can.h"
 #include "app_alarm.h"
@@ -14,6 +12,9 @@
 #include "iic.h"
 #include "app_cloud.h"
 #include "app_blackbox.h"
+#include "app_rs485.h"
+#include "rs485_test.h"
+#include "board_port.h"
 
 static TaskHandle_t app_led_handle = NULL;//任务句柄
 static void app_led_task(void *pvParameters);
@@ -35,13 +36,18 @@ int main(void)
 {
     BaseType_t ret;//任务发送的返回值
 
+#if RS485_TEST_MODE
+    rs485_test_run();          /* 只跑 RS485 收发测试，不返回；测完把
+                                  APP/rs485_test.h 里的 RS485_TEST_MODE 改回 0 */
+#endif
+
     led_init();
+    board_port_init();         /* 黄板：先让 FSMC 器件全部不选中，保护 CAN1(PD0/PD1) */
     delay_init(168);            /* DWT 微秒延时，软件 I2C 依赖它 */ 
     iic_init();                 /* 在任务启动之前创建 I2C 总线互斥锁：
                                    oled_ui 和传感器之后都会再调用
                                    iic_init()，如果那里发生竞争，
                                    会创建出两把不同的互斥锁 */
-    key_scan_init();
     beep_init();                /* 蜂鸣器初始化：上电先关掉，避免"嘀"一声 */
     app_alarm_init();           /* 告警状态初始化 */
 
@@ -57,11 +63,11 @@ int main(void)
                       (TaskHandle_t  *)&app_led_handle);
     configASSERT(ret == pdPASS);//如果创建失败，则断言失败
 
-    oled_ui_start();            /* 显示：OLED 初始化 + 按键扫描 + 刷新      */
     app_sensors_start();        /* 传感器：MPU6050 + 电位器 -> UI 快照      */
     app_can_start();            /* CAN1 250k：回环自测 + 接收任务            */
     app_cloud_start();          /* G7：ESP8266 + MQTT 连接巴法云            */
     app_blackbox_start();       /* W25Q128 事件记录（黑匣子）                */
+    app_rs485_start();          /* Modbus 主站：200 ms 写副板、读诊断        */
     sysmon_start();             /* 看门狗 + 心跳，最后启动                   */
 
     vTaskStartScheduler();//打开调度器

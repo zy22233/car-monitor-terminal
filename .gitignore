@@ -13,6 +13,15 @@ PROJECT/stm32f407+FreeRTOS/*.uvguix
 PROJECT/stm32f407+FreeRTOS/*.uvguix.*
 PROJECT/stm32f407+FreeRTOS/JLinkSettings.ini
 
+# ---- 副板工程（stm32f407-lcd-sub）的编译产物与个人配置，同上 ----
+PROJECT/stm32f407-lcd-sub/Objects/
+PROJECT/stm32f407-lcd-sub/Listings/
+PROJECT/stm32f407-lcd-sub/DebugConfig/
+PROJECT/stm32f407-lcd-sub/*.uvguix
+PROJECT/stm32f407-lcd-sub/*.uvguix.*
+PROJECT/stm32f407-lcd-sub/JLinkSettings.ini
+PROJECT/stm32f407-lcd-sub/tests/*.exe
+
 # ---- Qt 上位机运行期产物（exe、build/ 等见该目录内的 .gitignore）----
 qt上位机/stm32_CarMonitor/tests/bin/
 qt上位机/stm32_CarMonitor/bin/alarm_log.csv
@@ -25,6 +34,13 @@ qt上位机/stm32_CarMonitor/bin/alarm_log.csv
 *.bak
 .DS_Store
 Thumbs.db
+
+# ---- 内部工作目录 / IDE 索引（非工程源码） ----
+.workbuddy/
+qt上位机/stm32_CarMonitor/.qtc_clangd/
+
+# ---- 厂商开发板原理图（外部资料，非本项目产出） ----
+Cortex-M4开发板（蓝色）.pdf
 
 # ---- 并入本仓库前，Qt 上位机旧 git 仓库的备份 ----
 .git-backup/

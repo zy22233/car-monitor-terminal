@@ -251,7 +251,7 @@ QWidget *CanDebugPage::buildRequestPanel()
     pgnHint->setObjectName(QStringLiteral("paramName"));
 
     m_requestBox = new QComboBox(panel);
-    m_requestBox->addItem(QStringLiteral("65265 车速 / 踏板"), 65265u);
+    m_requestBox->addItem(QStringLiteral("65265 车速 / 光照"), 65265u);
     m_requestBox->addItem(QStringLiteral("65262 冷却液温度"), 65262u);
     m_requestBox->addItem(QStringLiteral("65269 环境温湿度"), 65269u);
     m_requestBox->addItem(QStringLiteral("65280 姿态 / 告警"), 65280u);

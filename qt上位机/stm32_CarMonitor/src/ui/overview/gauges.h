@@ -95,7 +95,12 @@ public:
     explicit SpeedGauge(QWidget *parent = nullptr);
 };
 
-/** 踏板仪表：0~100 %，90 起红区（J1939 EEC2 加速踏板位置） */
+/**
+ * 光照仪表：0~100 %，无红区。
+ * 硬件现状（2026-12-06）：黄板第二路模拟量是 PF7 板载光敏（BOARD_PEDAL_SRC=1），
+ * 不再是 PF6 外接踏板电位器。数值经固件反向映射后写入 J1939 65265 B7，
+ * 100 % = 强光、0 % = 全遮。光照偏高不是故障，所以不画红区。
+ */
 class PedalGauge : public GaugeBase
 {
     Q_OBJECT

@@ -15,7 +15,7 @@
 struct VehicleSnapshot
 {
     double speedKmh    = qQNaN();  ///< PGN 65265 B1-B2，1/256 km/h
-    double pedalPct    = qQNaN();  ///< PGN 65265 B7，%
+    double pedalPct    = qQNaN();  ///< PGN 65265 B7，% —— 实为 PF7 光敏映射的光照强度（字段名沿用 J1939 语义）
     double coolantC    = qQNaN();  ///< PGN 65262 B1，℃
     double ambientC    = qQNaN();  ///< PGN 65269 B1，℃
     double humidityPct = qQNaN();  ///< PGN 65269 B5，%
@@ -25,7 +25,7 @@ struct VehicleSnapshot
     double yawDps      = qQNaN();  ///< PGN 65280 B5-B6，0.1°/s
 
     int    alarmLevel  = 0;        ///< PGN 65280 B7，0~3
-    quint8 statusBits  = 0;        ///< PGN 65280 B8
+    quint8 statusBits  = 0;        ///< PGN 65280 B8：bit0 IMU / bit1 DHT11 / bit2 CAN / bit5 数据有效 / bit6 MQTT / bit7 ESP AT
 
     qint64 tsMs        = 0;        ///< 最近一次更新时刻
     bool   valid       = false;    ///< 收到过至少一帧

@@ -58,7 +58,7 @@ OverviewPage::OverviewPage(VehicleDataHub *hub, QWidget *parent)
                                      QStringLiteral("alarm"), &m_alarmValue, &m_alarmHint), 1, 1);
 
     topRow->addWidget(createGaugeBox(m_speedGauge, QStringLiteral("板载电位器 RP1 · PA5 → PGN 65265")), 3);
-    topRow->addWidget(createGaugeBox(m_pedalGauge, QStringLiteral("外接电位器 PF6 · 未接入")), 2);
+    topRow->addWidget(createGaugeBox(m_pedalGauge, QStringLiteral("板载光敏 PF7 · 光照强度 → PGN 65265 B7")), 2);
     topRow->addLayout(kpiGrid, 3);
 
     // ---------------- 底排：近 60 秒趋势 ----------------
@@ -87,10 +87,14 @@ OverviewPage::OverviewPage(VehicleDataHub *hub, QWidget *parent)
     auto *statusLayout = new QGridLayout(statusBody);
     statusLayout->setContentsMargins(0, 0, 0, 0);
     statusLayout->setSpacing(8);
+    // 状态位与固件 app_sensors.c 的 status_bits 一一对应：
+    // bit0 IMU / bit1 DHT11 / bit2 CAN / bit5 数据有效 / bit6 MQTT / bit7 ESP AT
     statusLayout->addWidget(createStatusCell(QStringLiteral("IMU 六轴"), &m_dotImu), 0, 0);
     statusLayout->addWidget(createStatusCell(QStringLiteral("温湿度"), &m_dotEnv), 0, 1);
     statusLayout->addWidget(createStatusCell(QStringLiteral("CAN 总线"), &m_dotCan), 1, 0);
     statusLayout->addWidget(createStatusCell(QStringLiteral("数据有效"), &m_dotData), 1, 1);
+    statusLayout->addWidget(createStatusCell(QStringLiteral("云端 MQTT"), &m_dotMqtt), 2, 0);
+    statusLayout->addWidget(createStatusCell(QStringLiteral("ESP AT"), &m_dotEsp), 2, 1);
     statusLayout->setColumnStretch(0, 1);
     statusLayout->setColumnStretch(1, 1);
 
@@ -245,7 +249,8 @@ void OverviewPage::onGaugeTick()
         m_trendChart->push(1, m_snapshot.coolantC);
     }
 
-    // 外接踏板电位器还没接：契约里是 0xFF -> NaN，仪表保持 "--"
+    // 黄板用 PF7 板载光敏作第二路模拟量（BOARD_PEDAL_SRC=1），已实测有效：
+    // 固件反向映射后 100 % = 强光，0 % = 全遮；读不到时按契约写 0xFF → NaN
     if (qIsNaN(m_snapshot.pedalPct)) {
         m_pedalGauge->setNoData(true);
     } else {
@@ -302,7 +307,11 @@ void OverviewPage::refreshStatus(const VehicleSnapshot &s)
     const bool imu  = (s.statusBits & 0x01u) != 0;
     const bool env  = (s.statusBits & 0x02u) != 0;
     const bool can  = (s.statusBits & 0x04u) != 0;
-    const bool data = s.valid;
+    // bit5 = 固件"首次采集已完成、整车数据有效"；bit6/bit7 是云端与 ESP 状态。
+    // 旧版这里用"收到过任何一帧"，会把只有车速、尚未收到 65280 的情况误判为有效。
+    const bool data = (s.statusBits & 0x20u) != 0;
+    const bool mqtt = (s.statusBits & 0x40u) != 0;
+    const bool esp  = (s.statusBits & 0x80u) != 0;
 
     const QString on  = QStringLiteral("color:#3fb950;");
     const QString off = QStringLiteral("color:#5f6b78;");
@@ -316,6 +325,8 @@ void OverviewPage::refreshStatus(const VehicleSnapshot &s)
     setDot(m_dotEnv,  env,  QStringLiteral("温湿度"));
     setDot(m_dotCan,  can,  QStringLiteral("CAN 总线"));
     setDot(m_dotData, data, QStringLiteral("数据有效"));
+    setDot(m_dotMqtt, mqtt, QStringLiteral("云端 MQTT"));
+    setDot(m_dotEsp,  esp,  QStringLiteral("ESP AT"));
 }
 
 QString OverviewPage::fmt(double value, int decimals, const QString &suffix)

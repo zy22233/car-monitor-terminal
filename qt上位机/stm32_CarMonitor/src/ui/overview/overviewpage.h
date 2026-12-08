@@ -16,7 +16,7 @@ class TrendChart;
  * @brief 整车总览页
  *
  * 版面（沿用参考工程的座舱仪表盘布局，按本项目数据裁剪）：
- *   上排：车速仪表 + 踏板仪表 + 4 张 KPI 卡（冷却液 / 环境温度 / 湿度 / 告警级）
+ *   上排：车速仪表 + 光照仪表 + 4 张 KPI 卡（冷却液 / 环境温度 / 湿度 / 告警级）
  *   下排：姿态面板（侧倾 / 俯仰 / 横摆 + 三根指示条） + 系统状态面板（状态位图）
  *   底排：近 60 秒趋势（车速 / 冷却液温度两条滚动曲线 + 告警阈值虚线）
  *
@@ -83,6 +83,8 @@ private:
     QLabel *m_dotEnv  = nullptr;
     QLabel *m_dotCan  = nullptr;
     QLabel *m_dotData = nullptr;
+    QLabel *m_dotMqtt = nullptr;
+    QLabel *m_dotEsp  = nullptr;
 
     QTimer m_gaugeTimer;
 };

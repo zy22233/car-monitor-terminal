@@ -33,8 +33,11 @@ static uint8_t s_len;
 /* 由 app_can.c 注册，通常是 j1939_on_rx */
 static usart1_rx_hook_t s_rx_hook;
 
-/* 由 app_blackbox.c 注册：处理 "$BB" 这类文本命令 */
-static usart1_cmd_hook_t s_cmd_hook;
+/* 由 app_blackbox.c 注册：处理 "$BB" 这类文本命令。
+   另一个槽位给 app_rs485.c 的 "$RS"，第三个给 app_sensors.c 的 "$ADC"，
+   各模块各管各的命令前缀。 */
+#define USART1_CMD_HOOKS   3u
+static usart1_cmd_hook_t s_cmd_hooks[USART1_CMD_HOOKS];
 
 /* 单写者锁：镜像（j1939 任务）、命令应答（can 任务）和黑匣子导出
    （blackbox 任务）在一次 usart1_write 调用内绝不能交错。这里用互斥
@@ -50,7 +53,22 @@ void usart1_set_rx_hook(usart1_rx_hook_t hook)
 
 void usart1_set_cmd_hook(usart1_cmd_hook_t hook)
 {
-    s_cmd_hook = hook;
+    s_cmd_hooks[0] = hook;
+}
+
+void usart1_add_cmd_hook(usart1_cmd_hook_t hook)
+{
+    uint8_t i;
+
+    if (hook == 0) return;
+    for (i = 1u; i < USART1_CMD_HOOKS; i++)
+    {
+        if (s_cmd_hooks[i] == 0)
+        {
+            s_cmd_hooks[i] = hook;
+            return;
+        }
+    }
 }
 
 void usart1_init(void)
@@ -176,7 +194,12 @@ static void usart1_exec_line(void)
        不走 SLCAN 的 '\r' 应答。                                   */
     if ((s_len > 0u) && (s_line[0] == '$'))
     {
-        if (s_cmd_hook != 0) s_cmd_hook(s_line, s_len);
+        uint8_t i;
+
+        for (i = 0u; i < USART1_CMD_HOOKS; i++)
+        {
+            if (s_cmd_hooks[i] != 0) s_cmd_hooks[i](s_line, s_len);
+        }
         s_len = 0u;
         return;
     }

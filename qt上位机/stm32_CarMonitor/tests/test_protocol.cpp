@@ -97,22 +97,22 @@ static void testIds()
 
 static void testSpeedAndPedal()
 {
-    out() << "- 65265 车速 / 踏板" << Qt::endl;
+    out() << "- 65265 车速 / 光照" << Qt::endl;
     VehicleDataHub hub;
 
     CHECK(!hub.snapshot().valid, "没收到帧时 valid 应为 false");
     CHECK(qIsNaN(hub.snapshot().speedKmh), "没收到帧时车速应为 NaN，而不是 0");
 
-    // 实车原始帧：B1=0x00 B2=0x4D → 77 km/h；B7=0xFF 表示踏板不可用
+    // 实车原始帧：B1=0x00 B2=0x4D → 77 km/h；B7=0xFF 表示光照不可用
     hub.onFrame(pdu2(3, 65265, 0x80),
                 f8(0x00, 0x4D, 0x3C, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF), false);
     CHECK_NEAR(hub.snapshot().speedKmh, 77.0, "车速 0x4D00 / 256");
-    CHECK(qIsNaN(hub.snapshot().pedalPct), "B7=0xFF 踏板应为 NaN");
+    CHECK(qIsNaN(hub.snapshot().pedalPct), "B7=0xFF 光照应为 NaN");
     CHECK(hub.snapshot().valid, "收到帧后 valid 应为 true");
 
     hub.onFrame(pdu2(3, 65265, 0x80),
                 f8(0x00, 0x4D, 0x00, 0x00, 0x00, 0x00, 0x50, 0x00), false);
-    CHECK_NEAR(hub.snapshot().pedalPct, 80.0, "踏板 0x50 = 80 %");
+    CHECK_NEAR(hub.snapshot().pedalPct, 80.0, "光照 0x50 = 80 %");
 
     hub.onFrame(pdu2(3, 65265, 0x80),
                 f8(0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00), false);
@@ -356,7 +356,7 @@ static void testDbcParser()
 
     const QString summary = dbc.decodeSummary(218034560u, data);
     CHECK(summary.contains(QStringLiteral("WheelSpeed=68.0 km/h")), "车速解码正确");
-    CHECK(summary.contains(QStringLiteral("AccelPedal=50 %")), "踏板解码正确");
+    CHECK(summary.contains(QStringLiteral("AccelPedal=50 %")), "光照（AccelPedal 字段）解码正确");
     CHECK(summary.contains(QStringLiteral("SignedTest=-1.0 deg")), "有符号信号解码正确");
 
     const QString unknown = dbc.decodeSummary(0x12345678u, data);

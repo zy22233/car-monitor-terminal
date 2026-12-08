@@ -328,9 +328,9 @@ QWidget *SettingsPage::buildInfoPanel()
     m_modeLabel->setWordWrap(true);
 
     auto *contract = new QLabel(
-        QStringLiteral("协议契约：J1939 v1.6（docs/J1939-PGN契约.md）\n"
+        QStringLiteral("协议契约：J1939 v1.7（docs/J1939-PGN契约.md）\n"
                        "· 65262 冷却液温度      1 s\n"
-                       "· 65265 车速 / 踏板     100 ms\n"
+                       "· 65265 车速 / 光照     100 ms\n"
                        "· 65269 环境温湿度      1 s\n"
                        "· 65280 姿态 / 告警     200 ms\n"
                        "· 65281 告警阈值下发    事件\n"

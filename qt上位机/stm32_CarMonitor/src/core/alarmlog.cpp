@@ -31,7 +31,7 @@ QString durationText(qint64 ms)
         .arg(seconds % 60, 2, 10, QLatin1Char('0'));
 }
 
-/// 把当时的关键物理量拼成一行；NaN 的项直接跳过（外接踏板没接就不显示）
+/// 把当时的关键物理量拼成一行；NaN 的项直接跳过（光照读不到就不显示）
 QString detailOf(const VehicleSnapshot &s)
 {
     QStringList parts;

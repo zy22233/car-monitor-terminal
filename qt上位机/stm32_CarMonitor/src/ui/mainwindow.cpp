@@ -39,7 +39,7 @@ const char *const kPageTitles[kPageCount] = {
 };
 
 const char *const kPageSubtitles[kPageCount] = {
-    "车速 / 踏板 / 温度 / 姿态，全部来自 J1939 实时报文",
+    "车速 / 光照 / 温度 / 姿态，全部来自 J1939 实时报文",
     "原始报文流与 J1939 解析，支持 ID 过滤与手动发送",
     "只记变化：等级升降、告警解除、设备上下线，可导出 CSV",
     "串口连接、总线速率与告警阈值下发"

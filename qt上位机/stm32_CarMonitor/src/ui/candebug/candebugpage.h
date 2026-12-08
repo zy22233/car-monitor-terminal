@@ -103,7 +103,7 @@ private:
     quint64  m_lastTotalFrames = 0;    ///< 上一秒的总帧数，用来算帧率
 
     // 四个广播 PGN 各收了多少帧（只数 RX，手动发送的 TX 不算进来）
-    quint64  m_cnt65265 = 0;           ///< 车速 / 踏板
+    quint64  m_cnt65265 = 0;           ///< 车速 / 光照
     quint64  m_cnt65262 = 0;           ///< 冷却液温度
     quint64  m_cnt65269 = 0;           ///< 环境温湿度
     quint64  m_cnt65280 = 0;           ///< 姿态 / 告警

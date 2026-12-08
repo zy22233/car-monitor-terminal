@@ -1,4 +1,4 @@
-VERSION "CarMonitor J1939 DBC v1.6"
+VERSION "CarMonitor J1939 DBC v1.7"
 
 NS_ :
 
@@ -6,10 +6,12 @@ BS_:
 
 BU_: TERM DIAG
 
-CM_ "Car monitoring terminal, J1939 contract v1.6, SA=0x80, 250 kbit/s.";
+CM_ "Car monitoring terminal, J1939 contract v1.7, SA=0x80, 250 kbit/s.";
 CM_ "0xFF / 0xFFFF = not available; 0xFE / 0xFFFE = error.";
 CM_ "65265 B4/B5/B8, 65269 B2..B4 and 65280 B7 contain project diagnostic bytes.";
 CM_ "See docs/J1939-PGN contract.md for the full byte layout and update rules.";
+CM_ "65265 B7 is fed by the PF7 light sensor on the yellow board (0 = dark, 100 = bright).";
+CM_ "The signal keeps the J1939 name AccelPedal for compatibility; UI shows it as light level.";
 
 BO_ 419360384 ET1: 8 TERM
  SG_ CoolantTemp : 0|8@1+ (1,-40) [-40|210] "degC" Vector__XXX
